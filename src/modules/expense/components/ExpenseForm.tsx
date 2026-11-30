@@ -96,9 +96,9 @@ const ExpenseForm = () => {
       const updatedObject: Partial<ExpenseForm> = {};
       for (const key in dirtyFields) {
         const field = key as keyof ExpenseForm;
-        if (dirtyFields[field]) {
-     
+        console.log(field);
 
+        if (dirtyFields[field]) {
           (updatedObject as Record<string, unknown>)[field] = data[field];
         }
       }

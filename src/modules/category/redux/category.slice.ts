@@ -20,13 +20,21 @@ const categorySlice = createSlice({
     });
     builder.addCase(getAllCategories.fulfilled, (state, { payload }) => {
       state.loading = false;
-      console.log(payload);
+      
 
-      state.expense = payload?.data;
+      const findType = payload?.data?.find((val) => {
+        return val?.type === "Expense";
+      });
+
+      if (findType?.type === "Expense") {
+        state.expense = payload?.data;
+      } else {
+        state.income = payload?.data;
+      }
     });
     builder.addCase(getAllCategories.rejected, (state, { payload }) => {
       state.loading = false;
-      console.log(payload);
+      
 
       state.error = payload ?? null;
     });

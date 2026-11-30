@@ -9,7 +9,6 @@ import IconSelection from "../components/IconSelection";
 import ColorSelection from "../components/ColorSelection";
 import type { iconMap } from "../../../constant/iconMap";
 import CategoryPreview from "../components/CategoryPreview";
-import { categoryTypeDropDown } from "../cateogyConstant";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../app/store";
 import {
@@ -133,8 +132,8 @@ const CategoiesFormPage = () => {
           </div>
           <div className="flex flex-1">
             <CustomSelectBox
-              selectAll={false}
-              dropDownList={categoryTypeDropDown}
+              selectAll={true}
+              url="/dropDowns/getCategoryType"
               name={"categoryTypeId"}
               label={"Category Type"}
               register={register}
