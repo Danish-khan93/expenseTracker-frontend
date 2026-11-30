@@ -6,7 +6,16 @@ import {
   CustomSelectBox,
   CustomText,
 } from "../../../components";
-import { paymentMethodsTypes } from "../../../constant/dummy";
+
+import { useLayoutEffect } from "react";
+import { type AppDispatch, type RootState } from "../../../app/store";
+import { useDispatch, useSelector } from "react-redux";
+import { getAllCategories } from "../../category/redux/category.action";
+import { apiHandler } from "../../../api/apihandler";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import type { IncomeResponse } from "../types/incomeType";
+import type { ErrorType } from "../../../type/golbalTypes";
 
 type IncomeForm = {
   amount: number;
@@ -16,10 +25,25 @@ type IncomeForm = {
   paymentMetodeId: number;
   paymentMetodeName: string;
   note: string;
-  date: string;
+  dateOfPayment: string;
+  statusName: string;
+  statusId: number;
 };
 
 const IncomeForm = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+
+  const expense = useSelector((state: RootState) => {
+    return state?.Category?.income;
+  });
+
+  useLayoutEffect(() => {
+    if (expense?.length === 0) {
+      dispatch(getAllCategories("Income"));
+    }
+  }, [expense?.length]);
+
   const { register, handleSubmit, setValue } = useForm<IncomeForm>({
     defaultValues: {
       amount: 0,
@@ -29,12 +53,32 @@ const IncomeForm = () => {
       paymentMetodeId: 0,
       paymentMetodeName: "",
       note: "",
-      date: "",
+      dateOfPayment: "",
+      statusName: "",
+      statusId: 0,
     },
   });
 
-  const onSubmit = (data: IncomeForm) => {
+  const onSubmit = async (data: IncomeForm) => {
     console.log(data, "income");
+    // create api calling
+
+    try {
+      const response = await apiHandler<IncomeForm, IncomeResponse>(
+        "post",
+        "/income/createIncome",
+        data,
+      );
+      console.log(response);
+      if (response?.status === "Success") {
+        toast.success(response.message);
+        navigate("/income");
+      } else {
+      }
+    } catch (error) {
+      const err = error as ErrorType;
+      toast.error(err?.message);
+    }
   };
 
   return (
@@ -46,9 +90,18 @@ const IncomeForm = () => {
             Track your spending with high pricison
           </CustomText>
         </div>
-        <div>
+        <div className="flex gap-2 items-center  w-[50%]">
           <CustomButton icon="save" variant="textIcon" type="submit">
             Save Transaction
+          </CustomButton>
+          <CustomButton
+            variant="text"
+            type="button"
+            handleClick={() => {
+              navigate("/income");
+            }}
+          >
+            Cancel
           </CustomButton>
         </div>
       </div>
@@ -70,21 +123,40 @@ const IncomeForm = () => {
           formatType="lowerCase"
         />
         <CustomSelectBox
+          selectAll={true}
           setter={setValue}
           register={register}
           name="incomeCategoryId"
           setName="incomeCategoryName"
           label="Income Type"
-          dropDownList={paymentMethodsTypes}
+          dropDownList={expense?.map((items) => {
+            return {
+              id: items.id,
+              value: items.categoryName,
+              label: items.categoryName,
+            };
+          })}
         />
         <CustomSelectBox
+          selectAll={true}
           setter={setValue}
           register={register}
           name="paymentMetodeId"
           setName="paymentMetodeName"
           label="Payment Type"
-          dropDownList={paymentMethodsTypes}
+          url="/dropDowns/getAllPaymentType"
         />
+
+        <CustomSelectBox
+          selectAll={true}
+          setter={setValue}
+          register={register}
+          name="statusId"
+          setName="statusName"
+          label="Status"
+          url="/dropDowns/getStatus"
+        />
+
         <CustomInput
           icon={false}
           type="text"
@@ -93,7 +165,11 @@ const IncomeForm = () => {
           register={register}
           formatType="lowerCase"
         />
-        <CustomDatePicker label={"Date"} name="date" register={register} />
+        <CustomDatePicker
+          label={"Date"}
+          name="dateOfPayment"
+          register={register}
+        />
       </div>
     </form>
   );

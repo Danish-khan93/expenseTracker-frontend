@@ -24,10 +24,8 @@ export const getAllCategories = createAsyncThunk<
       Type,
       CategoryResponseType<SingleCategoryType[]>
     >("get", `category/getAllCategoryByType?type=${data}`);
-    console.log(response);
     return response;
   } catch (error) {
-    console.log(error);
     throw rejectWithValue(error as ErrorType);
   }
 });
@@ -48,7 +46,6 @@ export const createCategory = createAsyncThunk<
 
       return response;
     } catch (error) {
-      console.log(error);
       return rejectWithValue(error as ErrorType);
     }
   },
@@ -65,7 +62,6 @@ export const getByIdCategory = createAsyncThunk<
       ID,
       CategoryResponseType<SingleCategoryType>
     >("get", `category/categoryById/${id}`);
-    console.log(response);
     return response;
   } catch (error) {
     return rejectWithValue(error as ErrorType);
@@ -83,11 +79,8 @@ export const updateByIdCategory = createAsyncThunk<
       Omit<formDataTypeForUpdate, "id">,
       CategoryResponseType<SingleCategoryType>
     >("patch", `updateCateogryById/${id}`, payload);
-    console.log(response);
     return response;
   } catch (error) {
-    console.log(error as ErrorType);
-
     return rejectWithValue(error as ErrorType);
   }
 });
