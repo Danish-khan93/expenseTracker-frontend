@@ -154,7 +154,7 @@ const IncomeForm = () => {
           name="statusId"
           setName="statusName"
           label="Status"
-          url="/dropDowns/getStatus"
+          url="/dropDowns/getStatus?type=income"
         />
 
         <CustomInput

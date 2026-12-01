@@ -135,8 +135,6 @@ const ExpenseForm = () => {
     }
   };
 
-  console.log(dirtyFields);
-
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <div className="flex justify-between items-center">
@@ -210,7 +208,7 @@ const ExpenseForm = () => {
           name="statusId"
           setName="statusName"
           label="Status"
-          url="/dropDowns/getStatus"
+          url="/dropDowns/getStatus?type=expense"
         />
         <CustomInput
           icon={false}
